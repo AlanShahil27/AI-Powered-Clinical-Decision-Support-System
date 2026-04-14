@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Clinical AI Register</title>
+</head>
+
+<body style="
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:Segoe UI;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+overflow:hidden;
+">
+
+<!-- MAIN WRAPPER -->
+<div style="
+display:flex;
+gap:80px;
+align-items:center;
+max-width:1100px;
+width:100%;
+animation:fadeIn 1s ease;
+">
+
+<!-- LEFT SIDE -->
+<div style="flex:1;animation:slideLeft 1s ease;">
+<h1 style="font-size:40px;">🏥 Clinical AI System</h1>
+
+<p style="opacity:0.8;">
+Create Secure Doctor Account
+</p>
+
+<ul style="margin-top:20px;line-height:2;">
+<li>✔ Secure authentication</li>
+<li>✔ Hospital-grade access control</li>
+<li>✔ Protected patient data</li>
+<li>✔ AI-powered diagnosis system</li>
+</ul>
+</div>
+
+<!-- REGISTER CARD -->
+<div style="
+width:360px;
+padding:35px;
+border-radius:20px;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(20px);
+box-shadow:0 0 40px rgba(0,0,0,0.7);
+transition:0.3s;
+animation:slideRight 1s ease;
+"
+onmouseover="this.style.transform='scale(1.03)'"
+onmouseout="this.style.transform='scale(1)'"
+>
+
+<h2 style="text-align:center;">Doctor Registration</h2>
+
+<input id="email" placeholder="Hospital Email" style="
+width:100%;
+padding:12px;
+margin:12px 0;
+border:none;
+border-radius:10px;
+outline:none;
+">
+
+<input id="password" type="password" placeholder="Password" style="
+width:100%;
+padding:12px;
+margin:12px 0;
+border:none;
+border-radius:10px;
+outline:none;
+">
+
+<input id="confirm" type="password" placeholder="Confirm Password" style="
+width:100%;
+padding:12px;
+margin:12px 0;
+border:none;
+border-radius:10px;
+outline:none;
+">
+
+<button onclick="register()" style="
+width:100%;
+padding:12px;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+border:none;
+color:white;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+transition:0.3s;
+"
+onmouseover="this.style.opacity='0.8'"
+onmouseout="this.style.opacity='1'"
+>
+Create Account
+</button>
+
+<p onclick="goLogin()" style="
+margin-top:15px;
+text-align:center;
+cursor:pointer;
+opacity:0.8;
+transition:0.3s;
+"
+onmouseover="this.style.opacity='1'"
+onmouseout="this.style.opacity='0.8'"
+>
+← Back to Login
+</p>
+
+</div>
+
+</div>
+
+<!-- ANIMATIONS -->
+<style>
+@keyframes fadeIn {
+from {opacity:0;}
+to {opacity:1;}
+}
+
+@keyframes slideLeft {
+from {transform:translateX(-50px);opacity:0;}
+to {transform:translateX(0);opacity:1;}
+}
+
+@keyframes slideRight {
+from {transform:translateX(50px);opacity:0;}
+to {transform:translateX(0);opacity:1;}
+}
+</style>
+
+<!-- 🔥 FIREBASE (UPDATED v10) -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBO-IC2rTOkGRy6IoYxZlH6fInFkaH6ANU",
+  authDomain: "clinical-ai-system.firebaseapp.com",
+  projectId: "clinical-ai-system",
+  storageBucket: "clinical-ai-system.firebasestorage.app",
+  messagingSenderId: "1062409259109",
+  appId: "1:1062409259109:web:a6cd1dc66cc897a2605e8c"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// REGISTER FUNCTION
+window.register = function(){
+
+let email = document.getElementById("email").value;
+let password = document.getElementById("password").value;
+let confirm = document.getElementById("confirm").value;
+
+if(password !== confirm){
+alert("Passwords do not match!");
+return;
+}
+
+createUserWithEmailAndPassword(auth, email, password)
+.then(()=>{
+alert("Account Created Successfully");
+window.location="login.html";
+})
+.catch(err=>alert(err.message));
+
+}
+
+// NAVIGATION
+window.goLogin = function(){
+window.location="login.html";
+}
+
+</script>
+
+</body>
+</html>

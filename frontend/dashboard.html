@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Clinical AI System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="
+margin:0;
+font-family:Segoe UI;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+display:flex;
+height:100vh;
+">
+
+<!-- SIDEBAR -->
+<div style="width:230px;background:rgba(0,0,0,0.6);padding:20px;">
+<h2>🏥 Clinical AI</h2>
+<p id="userEmail">Doctor Panel</p>
+<hr>
+
+<p onclick="show('dashboard')" style="cursor:pointer;padding:10px;">🏠 Dashboard</p>
+<p onclick="show('population')" style="cursor:pointer;padding:10px;">🌍 Surveillance</p>
+
+<button onclick="logout()" style="margin-top:20px;padding:10px;width:100%;background:red;color:white;border:none;">
+Logout
+</button>
+</div>
+
+<!-- MAIN -->
+<div style="flex:1;padding:30px;overflow:auto;">
+
+<div id="dashboard">
+
+<h1>Clinical Decision Support System</h1>
+
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;">
+
+<div style="flex:1;background:rgba(255,255,255,0.1);padding:20px;border-radius:15px;">
+<h3>Patient Details</h3>
+
+<input id="name" placeholder="Patient Name" style="width:100%;padding:10px;margin:5px 0;">
+<input id="age" placeholder="Age" style="width:100%;padding:10px;margin:5px 0;">
+<input id="glucose" placeholder="Glucose Level" style="width:100%;padding:10px;margin:5px 0;">
+<input id="bp" placeholder="Blood Pressure" style="width:100%;padding:10px;margin:5px 0;">
+<input id="hb" placeholder="Hemoglobin" style="width:100%;padding:10px;margin:5px 0;">
+<input id="creatinine" placeholder="Creatinine" style="width:100%;padding:10px;margin:5px 0;">
+
+<h4>TB Symptoms</h4>
+<label><input type="checkbox" id="cough"> Persistent Cough</label><br>
+<label><input type="checkbox" id="fever"> Fever</label><br>
+<label><input type="checkbox" id="weightloss"> Weight Loss</label><br>
+
+<button onclick="predict()" style="
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#00c6ff;
+border:none;
+color:white;
+font-size:16px;
+">
+Analyze Patient
+</button>
+
+</div>
+
+<!-- OUTPUT -->
+<div style="flex:2;background:rgba(255,255,255,0.1);padding:20px;border-radius:15px;" id="output">
+<h3>Clinical Results</h3>
+<p>Waiting for input...</p>
+</div>
+
+</div>
+
+<!-- GRAPH -->
+<div style="margin-top:30px;background:rgba(0,0,0,0.3);padding:20px;border-radius:15px;">
+<h3>Risk Visualization</h3>
+<canvas id="riskChart"></canvas>
+</div>
+
+</div>
+
+<!-- TIMELINE -->
+<div id="timeline" style="display:none;">
+<h1>Patient Timeline</h1>
+<canvas id="timelineChart"></canvas>
+</div>
+
+<!-- POPULATION -->
+<div id="population" style="display:none;">
+<h1>Population Surveillance</h1>
+<p>⚠ High anemia cluster detected</p>
+<p>⚠ Hypertension cases rising</p>
+</div>
+
+</div>
+
+<script>
+let riskChart;
+
+// NAV
+function show(section){
+["dashboard","timeline","population"].forEach(s=>{
+document.getElementById(s).style.display="none";
+});
+document.getElementById(section).style.display="block";
+}
+
+// RISK COLOR
+function color(val){
+if(val>70) return "red";
+if(val>40) return "orange";
+return "lightgreen";
+}
+
+// MAIN LOGIC
+function predict(){
+
+let name=document.getElementById("name").value;
+let age=val("age");
+let glucose=val("glucose");
+let bp=val("bp");
+let hb=val("hb");
+let creat=val("creatinine");
+
+function val(id){return parseFloat(document.getElementById(id).value)||0;}
+
+// TB
+let tb_score=0;
+if(document.getElementById("cough").checked) tb_score+=3;
+if(document.getElementById("fever").checked) tb_score+=3;
+if(document.getElementById("weightloss").checked) tb_score+=4;
+
+let tb=tb_score*10;
+
+// DISEASES
+let diabetes = glucose<100?10:glucose<140?40:glucose<180?65:85;
+let hyper = bp<120?10:bp<140?45:bp<160?65:85;
+let anemia = hb>13?10:hb>11?40:hb>9?65:85;
+let ckd = creat<1.2?10:creat<2?40:creat<3?60:75;
+
+// OUTPUT
+document.getElementById("output").innerHTML=`
+<h3>Patient: ${name}</h3>
+
+<p style="color:${color(diabetes)}">Diabetes: ${diabetes}%</p>
+<p style="color:${color(hyper)}">Hypertension: ${hyper}%</p>
+<p style="color:${color(anemia)}">Anemia: ${anemia}%</p>
+<p style="color:${color(tb)}">TB: ${tb}%</p>
+<p style="color:${color(ckd)}">CKD: ${ckd}%</p>
+
+<h3>Diagnosis: ${
+[["Diabetes",diabetes],["Hypertension",hyper],["Anemia",anemia],["TB",tb],["CKD",ckd]]
+.sort((a,b)=>b[1]-a[1])[0][0]
+}</h3>
+`;
+
+// GRAPH
+if(riskChart) riskChart.destroy();
+
+riskChart=new Chart(document.getElementById("riskChart"),{
+type:"bar",
+data:{
+labels:["Diabetes","BP","Anemia","TB","CKD"],
+datasets:[{
+data:[diabetes,hyper,anemia,tb,ckd],
+backgroundColor:["red","orange","yellow","green","blue"]
+}]
+}
+});
+}
+</script>
+
+<!-- 🔥 FIREBASE AUTH GUARD -->
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBO-IC2rTOkGRy6IoYxZlH6fInFkaH6ANU",
+  authDomain: "clinical-ai-system.firebaseapp.com",
+  projectId: "clinical-ai-system",
+  storageBucket: "clinical-ai-system.firebasestorage.app",
+  messagingSenderId: "1062409259109",
+  appId: "1:1062409259109:web:a6cd1dc66cc897a2605e8c"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// 🔐 AUTH CHECK
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location = "login.html";
+  } else {
+    document.getElementById("userEmail").innerText = "Doctor: " + user.email;
+  }
+});
+
+// 🚪 LOGOUT
+window.logout = function(){
+  signOut(auth).then(()=>{
+    window.location = "login.html";
+  });
+};
+
+</script>
+
+</body>
+</html>
